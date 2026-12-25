@@ -1,0 +1,26 @@
+name: Simulator test
+on:
+  push:
+    branches: [simulator-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen generate
+      - name: Make a test model
+        run: cp UITests/make-usdz.txt /tmp/main.swift && swift /tmp/main.swift && ls -l /tmp/test.usdz
+      - name: Test
+        run: |
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][]|select(.name|startswith("iPhone"))]|last|.udid')
+          xcodebuild test -project Photo3D.xcodeproj -scheme Photo3D -destination "id=$ID" \
+            -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO
+      - name: Save screenshots
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path result.xcresult --output-path shots
+          git config user.name github-actions && git config user.email actions@github.com
+          git add -f shots && git commit -qm "Simulator screenshots" && git push

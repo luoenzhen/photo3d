@@ -33,6 +33,13 @@ final class Generator: ObservableObject {
 
     /// Picks up a paid job again if iOS closed the app while it was running.
     func resumePending() {
+        #if DEBUG
+        // Lets the simulator test open a USDZ file without calling Meshy.
+        if let path = ProcessInfo.processInfo.environment["PHOTO3D_FILE"] {
+            phase = .ready(URL(fileURLWithPath: path))
+            return
+        }
+        #endif
         guard work == nil, let id = UserDefaults.standard.string(forKey: pendingKey) else { return }
         run { client in
             self.phase = .working("Picking up your last model…", 0)
