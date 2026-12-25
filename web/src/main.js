@@ -4,8 +4,8 @@ import sample from './sample.glb';
 
 // The public TRELLIS service. Its newer version, microsoft/TRELLIS.2, reserves 240 seconds a
 // model. Hugging Face counts that as 360, and a free account only has 300 a day.
-// This one reserves 120. The test sets a local stand-in.
-const space = window.testSpace ?? 'trellis-community/TRELLIS';
+// This one reserves 120.
+const space = 'trellis-community/TRELLIS';
 
 const $ = id => document.getElementById(id);
 let photo = null;       // the chosen photo, ready to send
@@ -121,7 +121,8 @@ async function checkToken(token) {
 
 async function generate(client, values) {
   for await (const event of client.submit('/generate_and_extract_glb', values)) {
-    const model = event.type === 'data' && event.data.find(item => item?.url?.endsWith('.glb'));
+    // Look at the path, because the link has a signature after the file name.
+    const model = event.type === 'data' && event.data.find(item => item?.path?.endsWith('.glb'));
     if (model) return model;
     if (event.type !== 'status') continue;
     if (event.stage === 'error') throw event;
