@@ -2,8 +2,10 @@ import { Client } from '@gradio/client';
 import '@google/model-viewer';
 import sample from './sample.glb';
 
-// Microsoft's public TRELLIS.2 page. The test sets a local stand-in.
-const space = window.testSpace ?? 'microsoft/TRELLIS.2';
+// The public TRELLIS service. Its newer version, microsoft/TRELLIS.2, reserves 240 seconds a
+// model. Hugging Face counts that as 360, and a free account only has 300 a day.
+// This one reserves 120. The test sets a local stand-in.
+const space = window.testSpace ?? 'trellis-community/TRELLIS';
 
 const $ = id => document.getElementById(id);
 let photo = null;       // the chosen photo, ready to send
@@ -73,7 +75,7 @@ async function choose(file) {
 
 // Fills in the settings the service publishes, so new ones there don't break this page.
 async function settings(client, image) {
-  const { parameters } = (await client.view_api()).named_endpoints['/generate_glb'];
+  const { parameters } = (await client.view_api()).named_endpoints['/generate_and_extract_glb'];
   return parameters.map(({ component, label, parameter_default }) => {
     if (component === 'Image') return image;
     if (label === 'Seed') return Math.floor(Math.random() * 2 ** 31);
@@ -118,8 +120,9 @@ async function checkToken(token) {
 }
 
 async function generate(client, values) {
-  for await (const event of client.submit('/generate_glb', values)) {
-    if (event.type === 'data' && event.data[0]?.url) return event.data[0];
+  for await (const event of client.submit('/generate_and_extract_glb', values)) {
+    const model = event.type === 'data' && event.data.find(item => item?.url?.endsWith('.glb'));
+    if (model) return model;
     if (event.type !== 'status') continue;
     if (event.stage === 'error') throw event;
     show(event.stage === 'pending' && event.position > 0
@@ -132,6 +135,7 @@ async function generate(client, values) {
 function explain(error) {
   // Service messages can contain HTML.
   const detail = new DOMParser().parseFromString(String(error?.message ?? error ?? ''), 'text/html').body.textContent.trim();
+  if (/larger than the maximum/i.test(detail)) return 'The service now asks for more computing time than a free Hugging Face account allows.';
   if (/quota/i.test(detail)) return `Hugging Face has no free time for this right now. ${detail}`;
   if (/failed to fetch|could not be loaded|could not resolve/i.test(detail)) return 'Could not reach the service on Hugging Face. Check your connection, or try again later.';
   return detail || 'The service could not make this model. Try again later.';

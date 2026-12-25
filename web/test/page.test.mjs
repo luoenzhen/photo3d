@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const path = name => fileURLToPath(new URL(name, import.meta.url));
 const photo = path('../../Sources/Assets.xcassets/AppIcon.appiconset/icon.png');
-const good = 'hf_good00000000000000000000', usedUp = 'hf_usedUp00000000000000000000', wrong = 'hf_wrong00000000000000000000';
+const good = 'hf_good00000000000000000000', usedUp = 'hf_usedUp00000000000000000000', tooLong = 'hf_tooLong0000000000000000000', wrong = 'hf_wrong00000000000000000000';
 let space, browser;
 
 before(async () => {
@@ -61,6 +61,12 @@ test('explains when the free time is used up', async () => {
   await page.waitForSelector('.bad');
   const message = await page.textContent('#message');
   assert.match(message, /^Hugging Face has no free time for this right now\. .*Try again in 3:00:00$/);
+});
+
+test('explains when the service asks for more time than a free account has', async () => {
+  const page = await open(tooLong);
+  await page.waitForSelector('.bad');
+  assert.match(await page.textContent('#message'), /^The service now asks for more computing time/);
 });
 
 test('accepts a token pasted with spaces and invisible characters', async () => {
