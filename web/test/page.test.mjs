@@ -14,7 +14,7 @@ const good = 'hf_good00000000000000000000', usedUp = 'hf_usedUp00000000000000000
 let space, browser;
 
 before(async () => {
-  space = spawn(process.env.PYTHON ?? 'python3', [path('fake_space.py')], { stdio: 'inherit' });
+  space = spawn(process.env.PYTHON ?? 'python3', [path('fake_space.py')], { stdio: 'inherit', env: { ...process.env, SYSTEM: 'spaces', SPACE_ID: 'trellis-community/TRELLIS' } });
   for (let i = 0; i < 60; i++) {
     if (await fetch('http://localhost:7861/config').then(reply => reply.ok, () => false)) break;
     await new Promise(done => setTimeout(done, 500));
@@ -35,13 +35,14 @@ async function open(token, address = 'http://space.test:7861') {
 async function openPage(address, saved) {
   const page = await (await browser.newContext()).newPage();
   page.on('pageerror', error => assert.fail(error));
-  await page.addInitScript(([address, saved]) => {
-    window.testSpace = address;
-    if (saved) localStorage.huggingFaceToken = saved;
-  }, [address, saved]);
-  await page.route('https://huggingface.co/api/whoami-v2', route => route.fulfill({
-    status: route.request().headers().authorization === `Bearer ${wrong}` ? 401 : 200, json: {},
-    headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization' } }));
+  await page.addInitScript(saved => { if (saved) localStorage.huggingFaceToken = saved; }, saved);
+  // Answer for huggingface.co, so the page finds the stand-in and signs its links as for a real account.
+  await page.route('https://huggingface.co/**', route => {
+    const { pathname } = new URL(route.request().url());
+    const json = pathname.endsWith('/host') ? { subdomain: 'space', host: address } : pathname.endsWith('/jwt') ? { token: 'signed' } : {};
+    route.fulfill({ status: route.request().headers().authorization === `Bearer ${wrong}` ? 401 : 200, json,
+      headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization' } });
+  });
   await page.goto('file://' + path('../Photo3D.html'));
   await page.setInputFiles('#file', photo);
   await page.click('#make'); // asks for the token first
