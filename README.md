@@ -5,7 +5,7 @@ There is also a web page version, which uses a free service instead of Meshy.
 
 ## Web page
 
-Download `web/Photo3D.html` and double-click it. There is nothing to install.
+Open https://luoenzhen.github.io/photo3d/, or download `web/Photo3D.html` and double-click it. There is nothing to install.
 
 To make models from your own photos:
 
@@ -16,7 +16,7 @@ To make models from your own photos:
 Models are made by Microsoft's public [TRELLIS.2 page](https://huggingface.co/spaces/microsoft/TRELLIS.2) on Hugging Face, so your photo is sent there.
 In December 2026 a free account had 5 minutes of GPU time a day and each model reserved 4, so expect about one model a day.
 
-To change the page, edit `web/src`, then run `npm install` and `npm run build` in `web`.
+To change the page, edit `web/src`, then run `npm install` and `npm run build` in `web`. Pushing the new `Photo3D.html` to `main` updates the live page.
 
 # iPhone app
 
