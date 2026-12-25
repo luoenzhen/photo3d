@@ -53,6 +53,7 @@
   dialog input { font: inherit; width: 100%; padding: 9px; margin: 4px 0 12px; border-radius: 8px;
                  border: 1px solid var(--line); background: var(--page); color: var(--text); }
   dialog menu { display: flex; justify-content: flex-end; gap: 10px; padding: 0; margin: 20px 0 0; }
+  #tokenProblem { margin: 0 0 12px; color: var(--bad); }
   a { color: var(--accent); }
   @media (max-width: 800px) { main { grid-template-columns: 1fr; padding: 0 16px 16px; } header { padding: 12px 16px; } }
 </style>
@@ -88,9 +89,10 @@
   </section>
 </main>
 <dialog id="settings">
-  <form method="dialog">
+  <form id="tokenForm" method="dialog">
     <h2>Hugging Face token</h2>
     <label>Token<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+    <p id="tokenProblem" role="alert" hidden>That isn't a full token. Hugging Face shortens the tokens in its list with dots, so create a new one and use the Copy button shown with it. It starts with hf_.</p>
     <div class="quiet">Sign in to a free Hugging Face account and create a token of type Read on its <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">tokens page</a>. It is saved in this browser and sent only to Hugging Face, so the free time counts as yours.</div>
     <menu><button type="button" id="cancel">Cancel</button><button value="save" class="primary">Save</button></menu>
   </form>

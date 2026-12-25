@@ -18,7 +18,7 @@ def preprocess_image(image: Image.Image) -> Image.Image:
 
 
 def generate_glb(image, seed, resolution, guidance, decimation_target, texture_size, req: gr.Request):
-    if req.headers.get("authorization") == "Bearer used-up":
+    if req.headers.get("authorization") == "Bearer hf_usedUp00000000000000000000":
         raise gr.Error("You have exceeded your free GPU quota (240s requested vs. 60s left). <a href='https://hf.co'>Try again in 3:00:00</a>")
     assert req.session_hash in sessions, "start_session was not called"
     assert image.size == (512, 512) and seed > 0 and resolution == "1024"

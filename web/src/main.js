@@ -82,13 +82,14 @@ async function settings(client, image) {
 }
 
 async function make() {
-  if (!localStorage.huggingFaceToken) { openSettings(); return; }
+  const token = readToken(localStorage.huggingFaceToken ?? '');
+  if (!token) { openSettings(); return; }
   if (unsaved && !confirm('Make a new model without downloading this one?')) return;
   setBusy(true);
   try {
     show('Connecting to Hugging Face…', { working: true });
-    await checkToken();
-    const client = await Client.connect(space, { token: localStorage.huggingFaceToken, events: ['status', 'data'] });
+    await checkToken(token);
+    const client = await Client.connect(space, { token, events: ['status', 'data'] });
     await client.predict('/start_session');
     show('Cutting the item out of the photo…', { working: true });
     const image = (await client.predict('/preprocess_image', [photo])).data[0];
@@ -104,9 +105,15 @@ async function make() {
   }
 }
 
+// Finds the token in pasted text, which can hold spaces or invisible characters.
+// A token copied from Hugging Face's list is shortened with dots, so it doesn't match.
+function readToken(text) {
+  return text.replace(/[^\x21-\x7e]/g, '').match(/hf_\w{20,}/)?.[0];
+}
+
 // The service treats a wrong token as a guest, and guests don't get enough free time.
-async function checkToken() {
-  const reply = await fetch('https://huggingface.co/api/whoami-v2', { headers: { Authorization: `Bearer ${localStorage.huggingFaceToken}` } });
+async function checkToken(token) {
+  const reply = await fetch('https://huggingface.co/api/whoami-v2', { headers: { Authorization: `Bearer ${token}` } });
   if (reply.status === 401) throw new Error('Hugging Face rejected the token. Check it under "Hugging Face token".');
 }
 
@@ -132,8 +139,16 @@ function explain(error) {
 
 function openSettings() {
   $('token').value = localStorage.huggingFaceToken ?? '';
-  $('settings').returnValue = '';
+  checkEntry();
   $('settings').showModal();
+}
+
+// Shows whether the box holds a full token. An empty box is fine and clears the saved one.
+function checkEntry() {
+  const entry = $('token').value.trim();
+  const valid = !entry || Boolean(readToken(entry));
+  $('tokenProblem').hidden = valid;
+  return valid;
 }
 
 $('file').onchange = event => { choose(event.target.files[0]); event.target.value = ''; };
@@ -146,9 +161,10 @@ $('download').onclick = () => { unsaved = false; };
 $('reset').onclick = resetView;
 $('openSettings').onclick = openSettings;
 $('cancel').onclick = () => $('settings').close();
-$('settings').onclose = () => {
-  if ($('settings').returnValue === 'save') localStorage.huggingFaceToken = $('token').value.trim();
-  $('token').value = '';
+$('tokenForm').onsubmit = event => {
+  if (!checkEntry()) { event.preventDefault(); return; }
+  localStorage.huggingFaceToken = readToken($('token').value) ?? '';
 };
+$('settings').onclose = () => { $('token').value = ''; };
 // The service deletes a model soon after it is made, so closing the page can lose it.
 window.onbeforeunload = event => { if (busy || unsaved) event.preventDefault(); };
