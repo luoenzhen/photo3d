@@ -13,8 +13,8 @@ To make models from your own photos:
 2. On the page, select **Hugging Face token**, paste it and save.
 3. Choose a photo and select **Make 3D model**. Download the result before you close the page.
 
-Models are made by Microsoft's public [TRELLIS.2 page](https://huggingface.co/spaces/microsoft/TRELLIS.2) on Hugging Face, so your photo is sent there.
-In December 2026 a free account had 5 minutes of GPU time a day and each model reserved 4, so expect about one model a day.
+Models are made by the public [TRELLIS page](https://huggingface.co/spaces/trellis-community/TRELLIS) on Hugging Face, so your photo is sent there.
+A free account has 5 minutes of computing time a day (December 2026), and at least 2 of them must be left to start a model.
 
 To change the page, edit `web/src`, then run `npm install` and `npm run build` in `web`. Pushing the new `Photo3D.html` to `main` updates the live page.
 
