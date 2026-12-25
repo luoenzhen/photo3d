@@ -6,9 +6,19 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v5
-      - name: Test the helper with the PowerShell that comes with Windows
-        run: node --test web/test/server.test.mjs
+      - run: npm ci
+      - name: Check that Photo3D.html matches its source
+        run: npm run build && git diff --exit-code --stat
+      - name: Install what the test needs
+        run: |
+          pip install gradio
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: npm test

@@ -1,16 +1,22 @@
 # Photo3D
 
-Pick or take a photo, turn the item into a 3D model with Meshy, then rotate, move and zoom it. iOS 16 or later.
-There is also a web page version for Windows, which needs no installation.
+Pick or take a photo, turn the item into a 3D model, then rotate, move and zoom it. The iPhone app uses Meshy and needs iOS 16 or later.
+There is also a web page version, which uses a free service instead of Meshy.
 
-## Web page (Windows)
+## Web page
 
-1. Download this repo with **Code > Download ZIP**, right-click the ZIP and choose **Extract All**.
-2. Open the `web` folder and double-click **Start Photo3D**. If Windows warns about it, choose **More info > Run anyway**.
-3. Your browser opens the page. Try the sample, or add your Meshy API key, choose a photo and select **Make 3D model**.
+Download `web/Photo3D.html` and double-click it. There is nothing to install.
 
-Keep the small black window open while you use the page. It passes requests on to Meshy, which refuses calls made directly from a web page.
-The key is saved in your browser and sent only to Meshy. API keys need Meshy's Pro plan or higher.
+To make models from your own photos:
+
+1. Sign in to a free [Hugging Face](https://huggingface.co) account and create a token of type **Read** on its [tokens page](https://huggingface.co/settings/tokens).
+2. On the page, select **Hugging Face token**, paste it and save.
+3. Choose a photo and select **Make 3D model**. Download the result before you close the page.
+
+Models are made by Microsoft's public [TRELLIS.2 page](https://huggingface.co/spaces/microsoft/TRELLIS.2) on Hugging Face, so your photo is sent there.
+In December 2026 a free account had 5 minutes of GPU time a day and each model reserved 4, so expect about one model a day.
+
+To change the page, edit `web/src`, then run `npm install` and `npm run build` in `web`.
 
 # iPhone app
 
@@ -41,5 +47,4 @@ Draft uses 15 credits per model and Best uses 30, going by Meshy's price list in
 - `MeshyClient.swift`: the API calls. Replace this file to use another 3D service.
 - `Generator.swift`: upload, progress, and resuming a job after the app closes.
 - `ModelView.swift`: the 3D viewer.
-- `web/index.html`: the web page.
-- `web/server.ps1`: the helper that runs the page and talks to Meshy.
+- `web/src/main.js`: the web page's code. `web/Photo3D.html` is built from `web/src`.
