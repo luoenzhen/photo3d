@@ -1,0 +1,14 @@
+name: Web page test
+on:
+  pull_request:
+    paths: ['web/**', '.github/workflows/web.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the helper with the PowerShell that comes with Windows
+        run: node --test web/test/server.test.mjs
