@@ -1,0 +1,16 @@
+{
+  "name": "photo3d-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/page.test.mjs"
+  },
+  "dependencies": {
+    "@google/model-viewer": "4.4.0",
+    "@gradio/client": "2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

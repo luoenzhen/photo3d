@@ -1,2 +1,1 @@
-*.bat text eol=crlf
-web/vendor/** linguist-vendored -diff
+web/Photo3D.html linguist-generated -diff
